@@ -1,2 +1,0 @@
-// Firebase messaging service worker
-

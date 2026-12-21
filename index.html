@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArogyaMumbai — Centralized Hospital Slots, Prices, Map & Govt Schemes</title>
+  <meta name="description" content="Centralized hospital portal for Mumbai. Search live doctor and procedure slots, compare prices across government, trust and private hospitals, filter by locality and nearest station, explore interactive map, and check AB-PMJAY / MJPJAY schemes." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4f6c'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Network Utility Strip -->
+  <div class="utility-bar">
+    <div class="utility-bar__inner">
+      <div class="utility-ticker">
+        <span class="utility-item"><span class="status-dot"></span><strong>Live Grid</strong> Mumbai Hospital Network (Demo Sync)</span>
+        <span class="utility-item">Ambulance <strong>108</strong></span>
+        <span class="utility-item">Health Helpline <strong>104</strong></span>
+        <span class="utility-item">BMC Control <strong>1916</strong></span>
+      </div>
+      <div class="utility-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="hi">हिं</button>
+          <button type="button" class="lang-btn" data-lang="mr">मरा</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="ArogyaMumbai Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M12 8v6M9 11h6"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">ArogyaMumbai</span>
+          <span class="brand-sub">Centralized Hospital Grid</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab active" data-view="search" data-i18n="navSearch">Search &amp; Slots</button>
+        <button type="button" class="nav-tab" data-view="prices" data-i18n="navPrices">Price Guide</button>
+        <button type="button" class="nav-tab" data-view="map" data-i18n="navMap">Live Map</button>
+        <button type="button" class="nav-tab" data-view="schemes" data-i18n="navSchemes">Govt Schemes <span class="nav-badge">11</span></button>
+        <button type="button" class="nav-tab" data-view="tokens"><span data-i18n="navTokens">My Tokens</span> <span class="nav-badge" id="tokenCountBadge">1</span></button>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="btn btn-emergency btn-sm" id="emergencyBtn" data-i18n="btnEmergency">Emergency 108</button>
+        <div id="authArea">
+          <button type="button" class="btn btn-secondary btn-sm" id="openAuthBtn" data-i18n="btnLogin">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Centralized Search & Slot Board -->
+  <section class="view active" id="view-search">
+    <div class="search-hero">
+      <div class="search-hero__inner">
+        <div class="hero-top">
+          <div>
+            <h1 class="hero-title" data-i18n="heroTitle">Mumbai Centralized Hospital Slot &amp; Fare Grid</h1>
+            <p class="hero-subtitle" data-i18n="heroSub">Check live doctor &amp; procedure availability, transparent prices, nearest locality or station distance, and government scheme coverage across Mumbai in one place.</p>
+          </div>
+          <div class="hero-stats" id="heroStats">
+            <div class="hero-stat">
+              <div class="hero-stat__val" id="statHosp">20</div>
+              <div class="hero-stat__label">Hospitals</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat__val" id="statStations">31</div>
+              <div class="hero-stat__label">Localities</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat__val" id="statOpenSlots">0</div>
+              <div class="hero-stat__label">Slots Today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Central Search Box -->
+        <form class="search-panel" id="mainSearchForm" autocomplete="off">
+          <div class="search-grid">
+            <div class="field">
+              <label for="qInput" data-i18n="lblQuery">Procedure, Disease or Doctor</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                </span>
+                <input id="qInput" class="input" list="procSuggestions" placeholder="e.g. Cataract, MRI, Dengue, Dr. Kulkarni..." />
+                <datalist id="procSuggestions"></datalist>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="stationSelect" data-i18n="lblStation">Nearest Station / Locality</label>
+              <select id="stationSelect" class="select">
+                <option value="">All Mumbai Localities &amp; Stations</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="quotaSelect" data-i18n="lblQuota">Scheme / Quota</label>
+              <select id="quotaSelect" class="select">
+                <option value="">All Quotas / General</option>
+                <option value="CASHLESS">Govt Cashless (₹0 / Covered)</option>
+                <option value="MJPJAY">MJPJAY (Maharashtra)</option>
+                <option value="AB-PMJAY">AB-PMJAY / Senior 70+</option>
+                <option value="BMC-HBT">BMC / Municipal Low-Cost</option>
+                <option value="JSSK">Maternity Free (JSSK)</option>
+                <option value="PMNDP">Dialysis Programme (PMNDP)</option>
+                <option value="ESIC">ESIC Insured</option>
+                <option value="CGHS">CGHS Employee/Pensioner</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="typeSelect" data-i18n="lblType">Hospital Type</label>
+              <select id="typeSelect" class="select">
+                <option value="">All Types</option>
+                <option value="Govt">Govt / BMC Municipal</option>
+                <option value="Trust">Charitable Trust</option>
+                <option value="Private">Private Multi-Specialty</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary search-submit" data-i18n="btnSearch">Search Slots</button>
+          </div>
+
+          <div class="search-quick-row">
+            <div class="quick-group">
+              <span class="quick-label">Mumbai Zone:</span>
+              <button type="button" class="chip active" data-line="">All Zones</button>
+              <button type="button" class="chip" data-line="WR">Western Suburbs</button>
+              <button type="button" class="chip" data-line="CR">Central Suburbs</button>
+              <button type="button" class="chip" data-line="HR">Harbour &amp; East</button>
+              <button type="button" class="chip" data-line="TH">Thane – Navi Mumbai</button>
+            </div>
+            <div class="quick-group">
+              <span class="quick-label">Popular:</span>
+              <button type="button" class="chip" data-quick-q="Cataract">Cataract</button>
+              <button type="button" class="chip" data-quick-q="MRI Brain">MRI Brain</button>
+              <button type="button" class="chip" data-quick-q="Dialysis">Dialysis</button>
+              <button type="button" class="chip" data-quick-q="Cardiology">Heart / ECG</button>
+              <button type="button" class="chip" data-quick-q="Delivery">Maternity</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="useLocationBtn">◎ Find Nearest</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="results-toolbar">
+        <div class="results-summary">
+          <span class="results-count" id="resultsCount">0 Hospitals</span>
+          <span class="results-meta" id="resultsMeta">Live 4-day availability board</span>
+        </div>
+        <div class="toolbar-controls">
+          <label for="sortSelect" class="sr-only">Sort results</label>
+          <select id="sortSelect" class="select" style="height:34px;font-size:12.5px;width:auto;">
+            <option value="best">Sort: Available First</option>
+            <option value="price-asc">Price: Lowest First</option>
+            <option value="price-desc">Price: Highest First</option>
+            <option value="station-dist">Nearest to Station</option>
+            <option value="nearest">Nearest to Me / Selected Station</option>
+            <option value="wait">Lowest Wait Time</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Layout view">
+            <button type="button" class="active" id="toggleSplitMapBtn">List + Map</button>
+            <button type="button" id="toggleListOnlyBtn">List Only</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-layout with-map" id="searchLayout">
+        <!-- Filter Sidebar -->
+        <aside class="filter-rail" aria-label="Filters">
+          <div class="filter-rail__head">
+            <h2 class="filter-rail__title">Filters</h2>
+            <button type="button" class="btn btn-ghost btn-xs" id="clearFiltersBtn">Reset all</button>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">
+              <span>Max Price (₹)</span>
+              <span class="mono" id="maxPriceLabel">Any</span>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="maxPriceRange" class="range-input" min="0" max="300000" step="500" value="300000" />
+              <div class="range-ticks">
+                <span>₹0 Free</span>
+                <span>₹50k</span>
+                <span>₹3L+</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Quick Price Presets</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="chip" data-max-price="0">Free (₹0)</button>
+              <button type="button" class="chip" data-max-price="500">≤ ₹500</button>
+              <button type="button" class="chip" data-max-price="2500">≤ ₹2.5k</button>
+              <button type="button" class="chip" data-max-price="25000">≤ ₹25k</button>
+              <button type="button" class="chip" data-max-price="300000">Any</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Slot Availability</div>
+            <div class="check-list">
+              <div class="check-item"><label><input type="checkbox" id="fltAvlToday" /> Available Today Only</label></div>
+              <div class="check-item"><label><input type="checkbox" id="fltCashless" /> Govt Cashless Covered</label></div>
+              <div class="check-item"><label><input type="checkbox" id="fltSaved" /> Saved / Bookmarked Only</label></div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Max Walk from Station</div>
+            <select id="maxStationDist" class="select" style="height:34px;font-size:12.5px;">
+              <option value="99">Any distance</option>
+              <option value="0.6">Within 0.6 km (~7 min)</option>
+              <option value="1.2">Within 1.2 km (~15 min)</option>
+              <option value="2.0">Within 2.0 km (short auto)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Hospital Facilities</div>
+            <div class="check-list">
+              <div class="check-item"><label><input type="checkbox" id="fltBloodBank" /> 24×7 Blood Bank</label></div>
+              <div class="check-item"><label><input type="checkbox" id="fltIcu" /> ICU Beds Available</label></div>
+              <div class="check-item"><label><input type="checkbox" id="fltAmbulance" /> Hospital Ambulance</label></div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label">Locality</div>
+            <select id="localitySelect" class="select" style="height:34px;font-size:12.5px;">
+              <option value="">All Mumbai Localities</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- IRCTC-Style Slot Board -->
+        <main class="results-list" id="resultsList" aria-live="polite"></main>
+
+        <!-- Integrated Split Interactive Map -->
+        <aside class="map-panel sticky" id="splitMapPanel" aria-label="Integrated Mumbai hospital map">
+          <div class="map-toolbar">
+            <span class="map-title">Mumbai Hospital Map</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="splitMapCount">20 pins</span>
+          </div>
+          <div id="splitMap" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: Transparent Price Guide & Comparator -->
+  <section class="view" id="view-prices">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Transparent Mumbai Price Guide</h1>
+          <p class="page-desc">Search any disease, test, consultation, or surgery to compare Government/BMC, Charitable Trust, and Private rates side by side — no more checking ten separate hospital websites.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="priceSearchInput" class="input" style="width:260px;height:38px;" placeholder="Filter procedure or hospital..." />
+          <select id="priceCategoryFilter" class="select" style="width:170px;height:38px;">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="price-stats" id="priceStats"></div>
+
+      <div class="data-table-wrap">
+        <table class="data-table" id="priceTable">
+          <thead>
+            <tr>
+              <th>Procedure / Test</th>
+              <th>Category</th>
+              <th>Govt / BMC Range</th>
+              <th>Trust Range</th>
+              <th>Private Range</th>
+              <th>Price Spread</th>
+              <th>Govt Scheme</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:20px;">
+        <h2 style="font-family:var(--font-display);font-size:17px;margin:0 0 10px;">Hospital-Wise Lowest Published Fees</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hospital</th>
+                <th>Type &amp; Locality</th>
+                <th>Service &amp; Doctor</th>
+                <th>Listed Fee</th>
+                <th>Today Status</th>
+                <th>Book</th>
+              </tr>
+            </thead>
+            <tbody id="priceOfferingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: Full-Screen Live Mumbai Map -->
+  <section class="view" id="view-map">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Mumbai Hospital &amp; Locality Map</h1>
+          <p class="page-desc">Filter by Mumbai zone, locate nearest hospitals using GPS or any locality, inspect live ICU/ER beds, and jump directly to slot booking.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="chip active" data-fullmap-line="WR">Western</button>
+          <button type="button" class="chip active" data-fullmap-line="CR">Central</button>
+          <button type="button" class="chip active" data-fullmap-line="HR">Harbour &amp; East</button>
+          <button type="button" class="chip active" data-fullmap-line="TH">Thane – Navi Mumbai</button>
+          <button type="button" class="btn btn-primary btn-sm" id="fullMapLocateBtn">◎ Nearest to Me</button>
+        </div>
+      </div>
+
+      <div class="fullmap-layout">
+        <aside class="fullmap-sidebar">
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-alt);">
+            <input id="fullMapFilter" class="input" style="height:34px;font-size:12.5px;" placeholder="Filter hospital, locality, station..." />
+          </div>
+          <div class="fullmap-list" id="fullMapList"></div>
+        </aside>
+        <div class="map-panel" style="height:100%;min-height:0;">
+          <div id="fullMap" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: Government Schemes Documentation Hub -->
+  <section class="view" id="view-schemes">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Government Health Schemes Documentation</h1>
+          <p class="page-desc">Verified guide to Central, Maharashtra State, and BMC schemes available in Mumbai — eligibility, coverage limits, required documents, application steps, and empanelled hospitals.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="schemeSearchInput" class="input" style="width:280px;height:38px;" placeholder="Search scheme, surgery, document..." />
+          <select id="schemeLevelFilter" class="select" style="width:170px;height:38px;">
+            <option value="">All Levels</option>
+            <option value="Central">Central Govt</option>
+            <option value="Maharashtra">Maharashtra State</option>
+            <option value="Mumbai">BMC Municipal</option>
+            <option value="Digital">Digital Health ID</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Interactive Scheme Eligibility Checker -->
+      <div class="eligibility-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong style="font-family:var(--font-display);font-size:15px;">Quick Eligibility Checker</strong>
+            <span style="font-size:12.5px;color:var(--ink-2);margin-left:8px;">Find which Mumbai government schemes likely cover you or your family.</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="resetEligibilityBtn">Clear</button>
+        </div>
+        <div class="eligibility-grid">
+          <div class="field">
+            <label for="eligCard">Ration Card / Employment</label>
+            <select id="eligCard" class="select" style="height:36px;">
+              <option value="any">Any resident of Mumbai</option>
+              <option value="bpl">Yellow / Orange Ration Card (NFSA / BPL)</option>
+              <option value="white">White Ration Card (MH Domicile)</option>
+              <option value="salaried">Salaried (≤ ₹21,000/month)</option>
+              <option value="govt">Central Govt Employee / Pensioner</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eligAge">Patient Group</label>
+            <select id="eligAge" class="select" style="height:36px;">
+              <option value="adult">Adult (18–69 yrs)</option>
+              <option value="senior70">Senior Citizen (70+ yrs)</option>
+              <option value="child">Child / Student (0–18 yrs)</option>
+              <option value="maternity">Pregnant Woman / Newborn</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eligNeed">Care Needed</label>
+            <select id="eligNeed" class="select" style="height:36px;">
+              <option value="any">Any OPD / Hospitalization</option>
+              <option value="surgery">Major Surgery (Cardiac / Cancer / Ortho)</option>
+              <option value="dialysis">Dialysis (CKD)</option>
+              <option value="medicines">Low-Cost Medicines</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="checkEligBtn" style="height:36px;">Check Schemes</button>
+        </div>
+        <div id="eligResult" style="margin-top:10px;font-size:13px;display:none;"></div>
+      </div>
+
+      <div class="scheme-grid" id="schemeGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: Booking Token Status & Appointments -->
+  <section class="view" id="view-tokens">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Hospital Token Status &amp; Appointments</h1>
+          <p class="page-desc">Look up any booked OPD or procedure token by ID to check live queue status, room counter, fee summary, and printable confirmation slip.</p>
+        </div>
+      </div>
+
+      <form class="pnr-lookup" id="pnrLookupForm">
+        <input id="pnrInput" class="input mono" style="max-width:360px;min-width:260px;text-transform:uppercase;" placeholder="Enter Token ID (e.g. MUM-KEM-48291)" />
+        <button type="submit" class="btn btn-primary">Track Status</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="fillDemoPnrBtn">Try Sample Token</button>
+      </form>
+
+      <div id="pnrLookupResult"></div>
+
+      <h2 style="font-family:var(--font-display);font-size:17px;margin:18px 0 10px;">Your Booked Tokens &amp; Waitlist</h2>
+      <div id="myTokensList"></div>
+    </div>
+  </section>
+
+  <!-- Floating Compare Tray -->
+  <div class="compare-tray hidden" id="compareTray" role="region" aria-label="Hospital comparison tray">
+    <span style="font-size:12.5px;font-weight:600;">Compare:</span>
+    <div class="compare-pills" id="comparePills"></div>
+    <button type="button" class="btn btn-primary btn-xs" id="openCompareModalBtn">Compare Now</button>
+    <button type="button" class="btn btn-ghost btn-xs" style="color:#d1d5db;" id="clearCompareBtn">Clear</button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color:var(--ink);">ArogyaMumbai</strong> — Unified concept portal for Mumbai healthcare access.<br />
+        Slot counts, wait times, and demo accounts are simulated locally in your browser (<code>localStorage</code>). Verify exact tariffs and emergency availability directly with the hospital.
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+        <span>Ambulance: <strong class="mono">108</strong></span>
+        <span>Health Info: <strong class="mono">104</strong></span>
+        <span>BMC: <strong class="mono">1916</strong></span>
+        <span>PM-JAY: <strong class="mono">14555</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: Auth (Login / Sign Up / Profile + Family Master List) -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="authModalTitle">ArogyaMumbai Account</h3>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Slot Booking Confirmation -->
+  <div class="modal-backdrop" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="bookModalTitle">Book Hospital Slot</h3>
+        <button type="button" class="modal-close" data-close-modal="bookModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="bookModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Hospital Full Details -->
+  <div class="modal-backdrop" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 class="modal-title" id="detailsModalTitle">Hospital Profile</h3>
+        <button type="button" class="modal-close" data-close-modal="detailsModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="detailsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Side-by-Side Comparison -->
+  <div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 class="modal-title" id="compareModalTitle">Side-by-Side Hospital Comparison</h3>
+        <button type="button" class="modal-close" data-close-modal="compareModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Emergency 108 & Live ER Beds -->
+  <div class="modal-backdrop" id="emergencyModal" role="dialog" aria-modal="true" aria-labelledby="emergencyModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-head" style="background:#b91c1c;color:#fff;">
+        <h3 class="modal-title" id="emergencyModalTitle">24×7 Emergency Helplines &amp; Live ICU / ER Beds</h3>
+        <button type="button" class="modal-close" style="background:rgba(255,255,255,0.2);color:#fff;" data-close-modal="emergencyModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="emergencyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="map.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
