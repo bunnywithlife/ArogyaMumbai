@@ -1,25 +1,32 @@
-# Find Your Slots setup
+# Find Your Slots
 
-## Database
+The application backend uses Node.js, Express, EJS, and a local SQLite database. It does not need MySQL, XAMPP, or phpMyAdmin to run.
 
-1. Create/import the schema in `database/hospital.sql` using MySQL or MariaDB.
-2. Set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` in the PHP server environment. The defaults are `127.0.0.1`, `hospital_management`, `root`, and an empty password.
-3. Ensure PHP has the PDO MySQL extension enabled.
+## Setup
 
-## Accounts
+Use Node.js 22.5 or later.
 
-- Public registration creates patient accounts only.
-- Doctor and administrator accounts must be created by an administrator and assigned the correct `user_role` in `users`. Doctor accounts should have a corresponding `doctor_profiles` row. The management screens are placeholders for now, so create these accounts directly in the database until those screens are implemented.
-- Only accounts with `status = 'active'` can log in. Keep new doctor accounts pending until they have been reviewed.
-- The password stored in `users.password_hash` must be generated with PHP `password_hash($password, PASSWORD_DEFAULT)`. Never store a plain-text password.
+1. Copy `.env.example` to `.env`.
+2. Set `SESSION_SECRET` to a random private value. You can generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+3. From this folder, install dependencies and start the application:
 
-To create the first administrator, generate a hash with `php -r "echo password_hash('replace-with-a-private-password', PASSWORD_DEFAULT), PHP_EOL;"`, then run this query with your own details and the generated hash:
-
-```sql
-INSERT INTO users (full_name, email, password_hash, user_role, status)
-VALUES ('Hospital Admin', 'admin@example.com', 'PASTE_GENERATED_HASH', 'admin', 'active');
+```powershell
+npm install
+npm start
 ```
 
-Replace the example password locally and do not save it in project files.
+Open `http://localhost:3000`. Use `/register` and `/login`. The app creates `data/hospital.sqlite` and its tables automatically. `/health` confirms the local database is available.
 
-After login, patients go to `patient/dashboard.php`, doctors to `doctor/dashboard.php`, and administrators to `admin/dashboard.php`. These pages check the authenticated role before displaying the dashboard.
+## First hospital administrator
+
+After `.env` is configured, set `ADMIN_INITIAL_PASSWORD` in the terminal and run `npm run create-admin`. The script prompts for the administrator's name and email and creates only the first admin account. Do not put this password in a committed file.
+
+## Database notes
+
+- Patient registration inserts an account in `users`; passwords are hashed with bcrypt.
+- Roles remain `patient`, `doctor`, and `admin`; dashboards are protected by Express session middleware.
+- The SQLite schema is in `database/sqlite.sql`. It initializes automatically on server start.
+- The hospitals page uses `hospitals`, `departments`, and `hospital_departments`. Add real hospital data before expecting results; the schema does not seed sample hospitals.
+- Appointment booking and status management are still placeholders.
+- MySQL data from phpMyAdmin is not copied into SQLite. The imported MySQL database is left untouched.
+- Keep `.env` private. The old PHP config file is no longer used.

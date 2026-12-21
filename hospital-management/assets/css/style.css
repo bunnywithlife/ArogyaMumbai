@@ -925,3 +925,124 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+.hospitals-page {
+    min-height: 100vh;
+    background: var(--page);
+}
+
+.hospitals-main {
+    padding-block: 62px 80px;
+}
+
+.hospitals-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.hospitals-heading h1 {
+    margin: 0;
+    font-size: clamp(36px, 5vw, 52px);
+    letter-spacing: -2px;
+}
+
+.hospitals-heading p:not(.eyebrow) {
+    max-width: 600px;
+    margin: 12px 0 0;
+    color: var(--muted);
+}
+
+.location-form {
+    flex: 0 0 auto;
+}
+
+.location-form button {
+    padding-inline: 20px;
+    border: 0;
+    cursor: pointer;
+}
+
+.location-message {
+    min-height: 24px;
+    margin: 12px 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.hospital-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.hospital-card {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--white);
+}
+
+.hospital-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.hospital-card h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.hospital-address {
+    margin: 8px 0 16px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.hospital-distance {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.hospital-departments {
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.hospital-departments strong {
+    color: var(--ink);
+}
+
+.hospital-empty {
+    padding: 30px;
+    border: 1px dashed #cbd8d0;
+    border-radius: 8px;
+    color: var(--muted);
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .hospitals-main {
+        padding-block: 42px 58px;
+    }
+
+    .hospitals-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hospital-list {
+        grid-template-columns: 1fr;
+    }
+}

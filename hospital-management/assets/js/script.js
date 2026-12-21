@@ -15,3 +15,37 @@ if (header && menuToggle) {
         });
     });
 }
+
+const locationForm = document.querySelector("#hospital-location-form");
+
+if (locationForm) {
+    const locationButton = locationForm.querySelector("button");
+    const latitudeInput = locationForm.querySelector('[name="lat"]');
+    const longitudeInput = locationForm.querySelector('[name="lng"]');
+    const locationMessage = document.querySelector("#location-message");
+
+    locationButton.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+            locationMessage.textContent = "Location is not supported by this browser. Showing hospitals near Mumbai.";
+            return;
+        }
+
+        locationButton.disabled = true;
+        locationButton.textContent = "Finding your location...";
+        locationMessage.textContent = "Please allow location access in your browser.";
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                latitudeInput.value = position.coords.latitude;
+                longitudeInput.value = position.coords.longitude;
+                locationForm.submit();
+            },
+            () => {
+                locationButton.disabled = false;
+                locationButton.textContent = "Use my location";
+                locationMessage.textContent = "Location was not available. Showing hospitals near Mumbai.";
+            },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+    });
+}

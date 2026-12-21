@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account | Find Your Slots</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="auth-page">
+    <%- include('partials/header') %>
+    <main class="auth-main">
+        <section class="auth-card">
+            <p class="eyebrow">Patient registration</p>
+            <h1>Create your account</h1>
+            <p class="auth-intro">Register as a patient to manage your hospital appointments.</p>
+
+            <% if (errors.length > 0) { %>
+                <div class="form-message form-error" role="alert">
+                    <ul>
+                        <% errors.forEach((error) => { %><li><%= error %></li><% }); %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <form method="post" action="/register">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <label class="form-label" for="full_name">Full name</label>
+                <input class="form-input" id="full_name" name="full_name" type="text" autocomplete="name" maxlength="120" required value="<%= fullName %>">
+
+                <label class="form-label" for="email">Email address</label>
+                <input class="form-input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="<%= email %>">
+
+                <label class="form-label" for="password">Password</label>
+                <input class="form-input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+
+                <label class="form-label" for="password_confirmation">Confirm password</label>
+                <input class="form-input" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required>
+
+                <button class="button auth-submit" type="submit">Create patient account</button>
+            </form>
+
+            <p class="auth-switch">Already registered? <a href="/login">Log in</a></p>
+            <p class="auth-note">Doctor accounts are provided and activated by the hospital administrator.</p>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>
