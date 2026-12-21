@@ -54,6 +54,7 @@
         <button type="button" class="nav-tab" data-view="map" data-i18n="navMap">Live Map</button>
         <button type="button" class="nav-tab" data-view="schemes" data-i18n="navSchemes">Govt Schemes <span class="nav-badge">11</span></button>
         <button type="button" class="nav-tab" data-view="tokens"><span data-i18n="navTokens">My Tokens</span> <span class="nav-badge" id="tokenCountBadge">1</span></button>
+        <button type="button" class="nav-tab" data-view="admin">Backend / Admin</button>
       </nav>
 
       <div class="header-right">
@@ -450,6 +451,24 @@
     </div>
   </section>
 
+  <!-- VIEW 6: Backend & Admin Stats Dashboard -->
+  <section class="view" id="view-admin">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Backend Database &amp; Login Monitor</h1>
+          <p class="page-desc">Live view of the Express + SQLite backend (<code>arogyamumbai.db</code>) — see total registered users, currently logged-in sessions, and all appointments across every user.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="adminKeyInput" type="password" class="input mono" style="width:170px;height:36px;" value="admin123" placeholder="Admin passcode" />
+          <button type="button" class="btn btn-primary btn-sm" id="loadAdminBtn">Refresh Stats</button>
+        </div>
+      </div>
+
+      <div id="adminDashboardContent"></div>
+    </div>
+  </section>
+
   <!-- Floating Compare Tray -->
   <div class="compare-tray hidden" id="compareTray" role="region" aria-label="Hospital comparison tray">
     <span style="font-size:12.5px;font-weight:600;">Compare:</span>
@@ -534,6 +553,6 @@
 
   <script src="data.js"></script>
   <script src="map.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

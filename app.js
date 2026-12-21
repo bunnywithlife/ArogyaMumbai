@@ -1,8 +1,8 @@
 /* ============================================================
-   ArogyaRail Mumbai — Application Logic
-   Centralized IRCTC-style hospital search, slot booking,
-   local auth + family master list, price guide, map sync,
-   government schemes eligibility checker, PNR tracker, i18n.
+   ArogyaMumbai — Application Logic
+   Centralized hospital search, slot booking, Express + SQLite
+   backend sync (with localStorage fallback), price guide, map,
+   govt schemes eligibility checker, token tracker, admin stats.
    ============================================================ */
 
 (() => {
@@ -12,11 +12,14 @@
     users: 'arogyarail_users_v1',
     session: 'arogyarail_session_v1',
     tokens: 'arogyarail_tokens_v1',
-    saved: 'arogyarail_saved_v1'
+    saved: 'arogyarail_saved_v1',
+    authToken: 'arogyamumbai_auth_token_v1'
   };
 
   // App State
   const state = {
+    apiOnline: false,
+    authToken: localStorage.getItem(STORAGE.authToken) || '',
     lang: 'en',
     view: 'search',
     hospitals: hydrateHospitals(),
@@ -44,6 +47,15 @@
     fullMapLines: new Set(['WR', 'CR', 'HR', 'TH']),
     highlightedHospId: null
   };
+
+  async function apiFetch(url, options = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (state.authToken) headers.Authorization = `Bearer ${state.authToken}`;
+    const res = await fetch(url, { ...options, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
 
   // Seed default demo account + sample PNR token on first visit
   function seedDefaults() {
@@ -965,9 +977,17 @@
     });
   }
 
-  function cancelToken(pnr) {
+  async function cancelToken(pnr) {
     const tk = state.tokens.find(x => x.pnr === pnr);
     if (!tk || tk.status === 'CANCELLED') return;
+    if (state.apiOnline) {
+      try {
+        await apiFetch(`/api/appointments/${encodeURIComponent(pnr)}/cancel`, { method: 'PATCH' });
+      } catch (err) {
+        showToast(err.message, 'error');
+        return;
+      }
+    }
     tk.status = 'CANCELLED';
     saveJSON(STORAGE.tokens, state.tokens);
 
@@ -1091,7 +1111,7 @@
       });
     });
 
-    document.getElementById('bookForm').addEventListener('submit', (e) => {
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const quota = document.getElementById('bookScheme').value;
       const isCashless = quota !== 'GENERAL' && off.cashless;
@@ -1129,6 +1149,19 @@
         estWaitMins: off.avgWaitMins,
         createdAt: new Date().toISOString()
       };
+
+      if (state.apiOnline) {
+        try {
+          const res = await apiFetch('/api/appointments', {
+            method: 'POST',
+            body: JSON.stringify(token)
+          });
+          Object.assign(token, res.appointment || {});
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
 
       state.tokens.unshift(token);
       saveJSON(STORAGE.tokens, state.tokens);
@@ -1394,15 +1427,24 @@
         showToast('Downloaded arogyamumbai-my-data.json');
       });
 
-      document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (state.apiOnline && state.authToken) {
+          await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+        }
         state.user = null;
+        state.authToken = '';
         localStorage.removeItem(STORAGE.session);
+        localStorage.removeItem(STORAGE.authToken);
+        if (state.apiOnline) {
+          state.tokens = [];
+          updateHeroStats();
+        }
         renderAuthHeader();
         closeModal('authModal');
         showToast('Signed out');
       });
 
-      document.getElementById('addFamilyForm').addEventListener('submit', (e) => {
+      document.getElementById('addFamilyForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const mem = {
           id: 'f_' + Date.now(),
@@ -1411,6 +1453,19 @@
           gender: document.getElementById('famGen').value,
           relation: document.getElementById('famRel').value.trim()
         };
+        if (state.apiOnline && state.authToken) {
+          try {
+            const res = await apiFetch('/api/family', { method: 'POST', body: JSON.stringify(mem) });
+            state.user = res.user;
+            saveJSON(STORAGE.session, res.user);
+            openAuthModal('profile');
+            showToast(`Added ${mem.name} to family list`);
+            return;
+          } catch (err) {
+            showToast(err.message, 'error');
+            return;
+          }
+        }
         u.family = [...(u.family || []), mem];
         persistUserUpdate(u);
         openAuthModal('profile');
@@ -1418,8 +1473,21 @@
       });
 
       body.querySelectorAll('[data-rm-fam]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          u.family = (u.family || []).filter(f => f.id !== btn.dataset.rmFam);
+        btn.addEventListener('click', async () => {
+          const fid = btn.dataset.rmFam;
+          if (state.apiOnline && state.authToken) {
+            try {
+              const res = await apiFetch(`/api/family/${encodeURIComponent(fid)}`, { method: 'DELETE' });
+              state.user = res.user;
+              saveJSON(STORAGE.session, res.user);
+              openAuthModal('profile');
+              return;
+            } catch (err) {
+              showToast(err.message, 'error');
+              return;
+            }
+          }
+          u.family = (u.family || []).filter(f => f.id !== fid);
           persistUserUpdate(u);
           openAuthModal('profile');
         });
@@ -1447,7 +1515,7 @@
           </div>
           <button type="submit" class="btn btn-primary" style="height:40px;">Sign In</button>
           <button type="button" class="btn btn-secondary btn-sm" id="demoLoginBtn">Use Demo Account (Ananya Patil · 3 Family Members)</button>
-          <p style="font-size:11.5px;color:var(--ink-muted);margin:0;">Local browser demo authentication — no real server or payment required.</p>
+          <p style="font-size:11.5px;color:var(--ink-muted);margin:0;">${state.apiOnline ? 'Connected to Express + SQLite backend (<code>arogyamumbai.db</code>).' : 'Local browser demo authentication.'}</p>
         </form>
       ` : `
         <form id="signupForm" class="form-grid">
@@ -1492,8 +1560,37 @@
     document.getElementById('tabLoginBtn').addEventListener('click', () => openAuthModal('login'));
     document.getElementById('tabSignupBtn').addEventListener('click', () => openAuthModal('signup'));
 
+    async function completeAuthSession(res) {
+      state.authToken = res.token;
+      state.user = res.user;
+      if (res.user.savedIds) {
+        state.savedIds = res.user.savedIds;
+        saveJSON(STORAGE.saved, state.savedIds);
+      }
+      localStorage.setItem(STORAGE.authToken, res.token);
+      saveJSON(STORAGE.session, res.user);
+      const appts = await apiFetch('/api/appointments').catch(() => ({ appointments: [] }));
+      state.tokens = appts.appointments || [];
+      saveJSON(STORAGE.tokens, state.tokens);
+      updateHeroStats();
+      renderAuthHeader();
+      renderSearchView();
+      closeModal('authModal');
+      showToast(`Welcome, ${res.user.name}!`);
+    }
+
     if (mode === 'login') {
-      document.getElementById('demoLoginBtn').addEventListener('click', () => {
+      document.getElementById('demoLoginBtn').addEventListener('click', async () => {
+        if (state.apiOnline) {
+          try {
+            const res = await apiFetch('/api/auth/demo', { method: 'POST' });
+            await completeAuthSession(res);
+            return;
+          } catch (err) {
+            showToast(err.message, 'error');
+            return;
+          }
+        }
         const users = loadJSON(STORAGE.users, []);
         const demo = users.find(u => u.id === 'u_demo') || users[0];
         state.user = demo;
@@ -1502,10 +1599,23 @@
         closeModal('authModal');
         showToast(`Welcome back, ${demo.name}!`);
       });
-      document.getElementById('loginForm').addEventListener('submit', (e) => {
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('loginEmail').value.trim().toLowerCase();
         const pass = document.getElementById('loginPass').value;
+        if (state.apiOnline) {
+          try {
+            const res = await apiFetch('/api/auth/login', {
+              method: 'POST',
+              body: JSON.stringify({ email, password: pass })
+            });
+            await completeAuthSession(res);
+            return;
+          } catch (err) {
+            showToast(err.message, 'error');
+            return;
+          }
+        }
         const users = loadJSON(STORAGE.users, []);
         const found = users.find(u => u.email.toLowerCase() === email && u.password === pass);
         if (!found) {
@@ -1519,23 +1629,39 @@
         showToast(`Signed in as ${found.name}`);
       });
     } else {
-      document.getElementById('signupForm').addEventListener('submit', (e) => {
+      document.getElementById('signupForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const payload = {
+          name: document.getElementById('suName').value.trim(),
+          email: document.getElementById('suEmail').value.trim().toLowerCase(),
+          phone: document.getElementById('suPhone').value.trim(),
+          password: document.getElementById('suPass').value,
+          rationCard: document.getElementById('suCard').value,
+          abhaId: document.getElementById('suAbha').value.trim()
+        };
+        if (state.apiOnline) {
+          try {
+            const res = await apiFetch('/api/auth/signup', {
+              method: 'POST',
+              body: JSON.stringify(payload)
+            });
+            await completeAuthSession(res);
+            return;
+          } catch (err) {
+            showToast(err.message, 'error');
+            return;
+          }
+        }
         const users = loadJSON(STORAGE.users, []);
-        const email = document.getElementById('suEmail').value.trim().toLowerCase();
-        if (users.some(u => u.email.toLowerCase() === email)) {
+        if (users.some(u => u.email.toLowerCase() === payload.email)) {
           showToast('An account with this email already exists.', 'warn');
           return;
         }
         const newUser = {
           id: 'u_' + Date.now(),
-          name: document.getElementById('suName').value.trim(),
-          email,
-          phone: document.getElementById('suPhone').value.trim(),
-          password: document.getElementById('suPass').value,
-          rationCard: document.getElementById('suCard').value,
-          abhaId: document.getElementById('suAbha').value.trim() || `91-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}`,
-          family: [{ id: 'f_self', name: document.getElementById('suName').value.trim(), age: 30, gender: 'O', relation: 'Self' }]
+          ...payload,
+          abhaId: payload.abhaId || `91-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}`,
+          family: [{ id: 'f_self', name: payload.name, age: 30, gender: 'O', relation: 'Self' }]
         };
         users.push(newUser);
         saveJSON(STORAGE.users, users);
@@ -1882,12 +2008,162 @@
   }
 
   /* ============================================================
-     Boot
+     View 6: Backend & Admin Stats Dashboard
      ============================================================ */
+  async function renderAdminDashboard() {
+    const container = document.getElementById('adminDashboardContent');
+    if (!container) return;
+
+    if (!state.apiOnline) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <h3>Backend Server Not Running</h3>
+          <p>Start the Express + SQLite server with <code class="mono">npm start</code> in the project folder to see live database users, active login sessions, and all appointments.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const adminKey = (document.getElementById('adminKeyInput')?.value || 'admin123').trim();
+    container.innerHTML = '<div class="empty-state" style="padding:22px;">Loading live SQLite database stats...</div>';
+
+    try {
+      const data = await apiFetch(`/api/admin/stats?key=${encodeURIComponent(adminKey)}`, {
+        headers: { 'x-admin-key': adminKey }
+      });
+      const s = data.summary;
+
+      container.innerHTML = `
+        <div class="price-stats">
+          <div class="stat-card">
+            <div class="stat-card__label">Registered Users</div>
+            <div class="stat-card__val">${s.totalUsers}</div>
+            <div class="stat-card__sub">Stored in SQLite <code>users</code> table</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Currently Logged In</div>
+            <div class="stat-card__val" style="color:var(--avl);">${s.currentlyLoggedIn}</div>
+            <div class="stat-card__sub">${s.totalSessions} total login sessions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Total Appointments</div>
+            <div class="stat-card__val">${s.totalAppointments}</div>
+            <div class="stat-card__sub">${s.confirmedAppointments} confirmed · ${s.cancelledAppointments} cancelled</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Backend API</div>
+            <div class="stat-card__val" style="font-size:15px;color:var(--brand);">ONLINE · SQLite</div>
+            <div class="stat-card__sub"><a href="/api/health" target="_blank">/api/health ↗</a></div>
+          </div>
+        </div>
+
+        <h2 style="font-family:var(--font-display);font-size:17px;margin:16px 0 8px;">Registered Users &amp; Login Status</h2>
+        <div class="data-table-wrap" style="margin-bottom:18px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email &amp; Phone</th>
+                <th>ABHA / Card</th>
+                <th>Status</th>
+                <th>Total Logins</th>
+                <th>Last Active</th>
+                <th>Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.users.map(u => `
+                <tr>
+                  <td><strong>${esc(u.name)}</strong><br/><small class="mono" style="color:var(--ink-muted);">${esc(u.id)}</small></td>
+                  <td>${esc(u.email)}<br/><small class="mono">${esc(u.phone || '—')}</small></td>
+                  <td><small class="mono">${esc(u.abha_id || '—')}</small><br/><small>${esc(u.ration_card)}</small></td>
+                  <td><span class="scheme-tag" style="${u.active_sessions > 0 ? '' : 'background:var(--bg-subtle);color:var(--ink-muted);border-color:var(--border);'}">${u.active_sessions > 0 ? 'ONLINE' : 'OFFLINE'}</span></td>
+                  <td class="mono">${u.total_logins}</td>
+                  <td><small>${u.last_seen ? new Date(u.last_seen).toLocaleString() : 'Never'}</small></td>
+                  <td class="mono"><strong>${u.appointment_count}</strong></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 style="font-family:var(--font-display);font-size:17px;margin:16px 0 8px;">All Appointments Across All Users</h2>
+        <div class="data-table-wrap" style="margin-bottom:18px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token ID</th>
+                <th>Account</th>
+                <th>Patient</th>
+                <th>Hospital &amp; Doctor</th>
+                <th>Date &amp; Time</th>
+                <th>Fee</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.appointments.map(a => `
+                <tr>
+                  <td class="mono"><strong>${esc(a.pnr)}</strong></td>
+                  <td>${esc(a.account_name || 'Guest')}<br/><small style="color:var(--ink-muted);">${esc(a.account_email || '—')}</small></td>
+                  <td>${esc(a.patient_name)} (${a.patient_age}/${a.patient_gender})</td>
+                  <td><strong>${esc(a.hosp_code)}</strong> · ${esc(a.proc_name)}<br/><small>${esc(a.doctor)}</small></td>
+                  <td>${esc(a.date_label)}<br/><small class="mono">${esc(a.time_slot)}</small></td>
+                  <td class="mono">${esc(a.paid_label)}</td>
+                  <td><span class="scheme-tag" style="${a.status === 'CANCELLED' ? 'background:var(--full-soft);color:var(--full);border-color:var(--full-border);' : ''}">${esc(a.status)}</span></td>
+                </tr>
+              `).join('') || '<tr><td colspan="7">No appointments yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch (err) {
+      container.innerHTML = `<div class="empty-state"><h3>Access Denied</h3><p>${esc(err.message)} (Demo passcode: <code class="mono">admin123</code>)</p></div>`;
+    }
+  }
+
+  /* ============================================================
+     Boot & Backend Sync
+     ============================================================ */
+  async function initBackend() {
+    try {
+      const health = await apiFetch('/api/health');
+      if (health && health.ok) {
+        state.apiOnline = true;
+        if (state.authToken) {
+          try {
+            const me = await apiFetch('/api/auth/me');
+            state.user = me.user;
+            if (me.user.savedIds) state.savedIds = me.user.savedIds;
+            const appts = await apiFetch('/api/appointments');
+            state.tokens = appts.appointments || [];
+            saveJSON(STORAGE.session, state.user);
+            saveJSON(STORAGE.tokens, state.tokens);
+          } catch {
+            state.authToken = '';
+            state.user = null;
+            localStorage.removeItem(STORAGE.authToken);
+            localStorage.removeItem(STORAGE.session);
+          }
+        } else {
+          state.tokens = [];
+        }
+        renderAuthHeader();
+        updateHeroStats();
+        renderSearchView();
+      }
+    } catch {
+      state.apiOnline = false;
+    }
+  }
+
   seedDefaults();
   populateStaticControls();
   initMaps();
   renderAuthHeader();
   bindEvents();
+  const loadAdminBtn = document.getElementById('loadAdminBtn');
+  if (loadAdminBtn) loadAdminBtn.addEventListener('click', renderAdminDashboard);
   renderSearchView();
+  initBackend();
 })();
