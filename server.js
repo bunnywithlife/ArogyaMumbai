@@ -10,8 +10,11 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = process.env.PORT || 4173;
-const ADMIN_KEY = process.env.ADMIN_KEY || 'admin123';
-const DB_PATH = path.join(__dirname, 'arogyamumbai.db');
+const ADMIN_KEY = process.env.ADMIN_KEY || (process.env.NODE_ENV === 'production' ? '' : 'admin123');
+if (!ADMIN_KEY) {
+  throw new Error('ADMIN_KEY must be configured when NODE_ENV is production.');
+}
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'arogyamumbai.db');
 
 const app = express();
 app.use(express.json());
@@ -433,7 +436,7 @@ app.patch('/api/appointments/:pnr/cancel', (req, res) => {
 
 // Admin / Backend Monitoring Stats
 app.get('/api/admin/stats', (req, res) => {
-  const key = req.headers['x-admin-key'] || req.query.key || '';
+  const key = req.get('x-admin-key') || '';
   if (key !== ADMIN_KEY) {
     return res.status(403).json({ error: 'Invalid admin passcode.' });
   }

@@ -2024,11 +2024,11 @@
       return;
     }
 
-    const adminKey = (document.getElementById('adminKeyInput')?.value || 'admin123').trim();
+    const adminKey = (document.getElementById('adminKeyInput')?.value || '').trim();
     container.innerHTML = '<div class="empty-state" style="padding:22px;">Loading live SQLite database stats...</div>';
 
     try {
-      const data = await apiFetch(`/api/admin/stats?key=${encodeURIComponent(adminKey)}`, {
+      const data = await apiFetch('/api/admin/stats', {
         headers: { 'x-admin-key': adminKey }
       });
       const s = data.summary;
@@ -2118,7 +2118,7 @@
         </div>
       `;
     } catch (err) {
-      container.innerHTML = `<div class="empty-state"><h3>Access Denied</h3><p>${esc(err.message)} (Demo passcode: <code class="mono">admin123</code>)</p></div>`;
+      container.innerHTML = `<div class="empty-state"><h3>Access Denied</h3><p>${esc(err.message)}</p></div>`;
     }
   }
 

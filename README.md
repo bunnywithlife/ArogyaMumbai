@@ -22,11 +22,16 @@ Then open `http://localhost:4173`.
 
 ### Demo Credentials
 - **Demo Patient Account**: `ananya.patil@example.com` / `demo` (or click **Use Demo Account**)
-- **Backend / Admin Tab Passcode**: `admin123` (or set `ADMIN_KEY` env var)
+- **Local Backend / Admin Tab Passcode**: `admin123` (or set `ADMIN_KEY` env var). Production requires `ADMIN_KEY`.
+
+## Deploy to Render
+1. Push this repository to GitHub and create a Render Blueprint from `render.yaml`.
+2. The Blueprint generates a private `ADMIN_KEY` automatically. Never use the local demo passcode in production.
+3. This Blueprint uses Render's free web service. It has no persistent disk, so SQLite data can be lost when the service restarts or redeploys; use it for temporary demos only.
 
 ### Backend API Endpoints
 - `GET /api/health` — Database & record count health check
 - `POST /api/auth/signup` / `POST /api/auth/login` / `POST /api/auth/logout` / `GET /api/auth/me`
 - `POST /api/family` / `DELETE /api/family/:id`
 - `GET /api/appointments` / `POST /api/appointments` / `PATCH /api/appointments/:pnr/cancel`
-- `GET /api/admin/stats` (header `x-admin-key: admin123`) — Registered users, active sessions, and all appointments
+- `GET /api/admin/stats` (header `x-admin-key: <ADMIN_KEY>`) — Registered users, active sessions, and all appointments
