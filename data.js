@@ -1,4 +1,56 @@
 
+const RAIL_LINES = {
+  WR: { code: 'WR', name: 'Western Line', color: '#c83232' },
+  CR: { code: 'CR', name: 'Central Line', color: '#1e5aa8' },
+  HR: { code: 'HR', name: 'Harbour Line', color: '#b4730a' },
+  TH: { code: 'TH', name: 'Trans-Harbour', color: '#167a69' }
+};
+
+const STATIONS = [
+  // Western Line
+  { id: 'CCG', name: 'Churchgate', line: 'WR', lines: ['WR'], lat: 18.9322, lng: 72.8264 },
+  { id: 'CYR', name: 'Charni Road', line: 'WR', lines: ['WR'], lat: 18.9516, lng: 72.8185 },
+  { id: 'GTR', name: 'Grant Road', line: 'WR', lines: ['WR'], lat: 18.9632, lng: 72.8161 },
+  { id: 'MMCT', name: 'Mumbai Central', line: 'WR', lines: ['WR'], lat: 18.9690, lng: 72.8194 },
+  { id: 'PL', name: 'Lower Parel', line: 'WR', lines: ['WR'], lat: 18.9953, lng: 72.8300 },
+  { id: 'PBHD', name: 'Prabhadevi', line: 'WR', lines: ['WR'], lat: 19.0074, lng: 72.8358 },
+  { id: 'DR', name: 'Dadar', line: 'WR', lines: ['WR', 'CR'], lat: 19.0178, lng: 72.8432 },
+  { id: 'MM', name: 'Mahim Jn', line: 'WR', lines: ['WR', 'HR'], lat: 19.0410, lng: 72.8466 },
+  { id: 'BA', name: 'Bandra', line: 'WR', lines: ['WR', 'HR'], lat: 19.0544, lng: 72.8402 },
+  { id: 'STC', name: 'Santacruz', line: 'WR', lines: ['WR'], lat: 19.0818, lng: 72.8415 },
+  { id: 'VLP', name: 'Vile Parle', line: 'WR', lines: ['WR'], lat: 19.0996, lng: 72.8439 },
+  { id: 'ADH', name: 'Andheri', line: 'WR', lines: ['WR', 'HR'], lat: 19.1197, lng: 72.8464 },
+  { id: 'GMN', name: 'Goregaon', line: 'WR', lines: ['WR'], lat: 19.1648, lng: 72.8493 },
+  { id: 'MDD', name: 'Malad', line: 'WR', lines: ['WR'], lat: 19.1870, lng: 72.8484 },
+  { id: 'KILE', name: 'Kandivali', line: 'WR', lines: ['WR'], lat: 19.2041, lng: 72.8518 },
+  { id: 'BVI', name: 'Borivali', line: 'WR', lines: ['WR'], lat: 19.2290, lng: 72.8573 },
+
+  // Central Line
+  { id: 'CSMT', name: 'CSMT', line: 'CR', lines: ['CR', 'HR'], lat: 18.9398, lng: 72.8355 },
+  { id: 'BY', name: 'Byculla', line: 'CR', lines: ['CR'], lat: 18.9750, lng: 72.8330 },
+  { id: 'PR', name: 'Parel', line: 'CR', lines: ['CR'], lat: 19.0095, lng: 72.8376 },
+  { id: 'MTN', name: 'Matunga', line: 'CR', lines: ['CR'], lat: 19.0273, lng: 72.8504 },
+  { id: 'SIN', name: 'Sion', line: 'CR', lines: ['CR'], lat: 19.0465, lng: 72.8632 },
+  { id: 'CLA', name: 'Kurla', line: 'CR', lines: ['CR', 'HR'], lat: 19.0658, lng: 72.8794 },
+  { id: 'GC', name: 'Ghatkopar', line: 'CR', lines: ['CR'], lat: 19.0860, lng: 72.9082 },
+  { id: 'VK', name: 'Vikhroli', line: 'CR', lines: ['CR'], lat: 19.1112, lng: 72.9277 },
+  { id: 'MLND', name: 'Mulund', line: 'CR', lines: ['CR'], lat: 19.1726, lng: 72.9565 },
+  { id: 'TNA', name: 'Thane', line: 'CR', lines: ['CR', 'TH'], lat: 19.1860, lng: 72.9759 },
+
+  // Harbour / Trans-Harbour Line
+  { id: 'VDLR', name: 'Wadala Road', line: 'HR', lines: ['HR'], lat: 19.0176, lng: 72.8588 },
+  { id: 'CMBR', name: 'Chembur', line: 'HR', lines: ['HR'], lat: 19.0623, lng: 72.9006 },
+  { id: 'MNKD', name: 'Mankhurd', line: 'HR', lines: ['HR'], lat: 19.0486, lng: 72.9317 },
+  { id: 'VSH', name: 'Vashi', line: 'HR', lines: ['HR', 'TH'], lat: 19.0630, lng: 72.9990 },
+  { id: 'BEPR', name: 'Belapur CBD', line: 'HR', lines: ['HR', 'TH'], lat: 19.0190, lng: 73.0398 }
+];
+
+const RAIL_POLYLINE_IDS = {
+  WR: ['CCG', 'CYR', 'GTR', 'MMCT', 'PL', 'PBHD', 'DR', 'MM', 'BA', 'STC', 'VLP', 'ADH', 'GMN', 'MDD', 'KILE', 'BVI'],
+  CR: ['CSMT', 'BY', 'PR', 'DR', 'MTN', 'SIN', 'CLA', 'GC', 'VK', 'MLND', 'TNA'],
+  HR: ['CSMT', 'VDLR', 'CLA', 'CMBR', 'MNKD', 'VSH', 'BEPR'],
+  TH: ['TNA', 'VSH']
+};
 
 const PROCEDURES = [
   { id: 'gen-opd', name: 'General OPD / Fever Consultation', category: 'Consultation', keywords: 'fever cough cold viral doctor physician opd checkup general', govtRange: [10, 20], trustRange: [300, 700], privateRange: [800, 1800], schemeCovered: false },
