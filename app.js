@@ -1,9 +1,3 @@
-/* ============================================================
-   ArogyaMumbai — Application Logic
-   Centralized hospital search, slot booking, Express + SQLite
-   backend sync (with localStorage fallback), price guide, map,
-   govt schemes eligibility checker, token tracker, admin stats.
-   ============================================================ */
 
 (() => {
   'use strict';
