@@ -127,11 +127,11 @@ const GOVT_SCHEMES = [
     code: 'JSSK',
     level: 'Central / State',
     title: 'Janani Shishu Suraksha Karyakram',
-    coverage: '100% Free Delivery & Newborn',
-    summary: 'Guarantees zero out-of-pocket expense for pregnant women delivering at public health institutions and sick newborns up to 30 days (extended to infants up to 1 year for illnesses).',
+    coverage: 'Care entitlements at eligible public facilities',
+    summary: 'JSSK is intended to reduce out-of-pocket costs for pregnant women and sick newborns at eligible public health institutions. Confirm current entitlements and local facility participation through the official programme.',
     eligibility: [
-      'All pregnant women delivering in Govt/BMC/State hospitals (no income bar).',
-      'Sick infants up to 1 year of age.'
+      'Pregnant women using eligible public health institutions; local implementation and entitlements should be confirmed.',
+      'Sick newborns covered under current programme rules.'
     ],
     documents: [
       'Mother & Child Protection (MCP) Card',
@@ -265,7 +265,7 @@ const GOVT_SCHEMES = [
     level: 'Digital Health ID',
     title: 'Ayushman Bharat Health Account (14-Digit ID)',
     coverage: 'Free Digital Health Locker',
-    summary: 'Create a single interoperable 14-digit health ID to store prescriptions, lab reports, MRI scans, and discharge summaries — share seamlessly across KEM, Nair, private hospitals, and ArogyaRail bookings.',
+    summary: 'ABHA is a 14-digit digital health identifier intended to support sharing health records with participating ABDM services. It is not insurance and availability depends on participating providers.',
     eligibility: [
       'Every Indian resident with Aadhaar or Driving Licence.'
     ],
@@ -273,8 +273,8 @@ const GOVT_SCHEMES = [
       'Aadhaar Card linked with mobile OTP (or Driving Licence)'
     ],
     steps: [
-      'Generate your ABHA number inside your ArogyaRail Profile or at abha.abdm.gov.in.',
-      'Use Scan & Share at hospital OPD counters to skip manual paper queues.'
+      'Create or manage your ABHA through the official ABHA portal.',
+      'Sharing records is optional and depends on the patient, facility, and participating ABDM services.'
     ],
     helpline: '1800-11-4477',
     portal: 'https://abha.abdm.gov.in',
@@ -1014,11 +1014,11 @@ const I18N = {
   en: {
     navSearch: 'Search & Slots',
     navPrices: 'Price Guide',
-    navMap: 'Live Map',
+    navMap: 'Mumbai Map',
     navSchemes: 'Govt Schemes',
     navTokens: 'My Tokens',
     heroTitle: 'Mumbai Centralized Hospital Slot & Fare Grid',
-    heroSub: 'Check live doctor & procedure availability, transparent prices, nearest locality or station distance, and government scheme coverage across Mumbai in one place.',
+    heroSub: 'Explore illustrative hospital listings, sample doctor and procedure slots, indicative prices, approximate distances, and government scheme references.',
     lblQuery: 'Procedure, Disease or Doctor',
     lblStation: 'Nearest Station / Locality',
     lblQuota: 'Scheme / Quota',
@@ -1035,11 +1035,11 @@ const I18N = {
   hi: {
     navSearch: 'खोज और स्लॉट',
     navPrices: 'शुल्क सूची',
-    navMap: 'लाइव मैप',
+    navMap: 'मुंबई मानचित्र',
     navSchemes: 'सरकारी योजनाएँ',
     navTokens: 'मेरे टोकन',
     heroTitle: 'मुंबई केंद्रीकृत अस्पताल स्लॉट व शुल्क पोर्टल',
-    heroSub: 'एक ही जगह डॉक्टर व उपचार स्लॉट, पारदर्शी शुल्क, नजदीकी क्षेत्र या स्टेशन से दूरी और सरकारी योजनाओं की जाँच करें।',
+    heroSub: 'मुंबई अस्पतालों की नमूना सूची, उदाहरण स्लॉट, अनुमानित शुल्क, दूरी और सरकारी योजनाओं की सामान्य जानकारी देखें।',
     lblQuery: 'उपचार, बीमारी या डॉक्टर',
     lblStation: 'नजदीकी स्टेशन / क्षेत्र',
     lblQuota: 'योजना / कोटा',
@@ -1056,11 +1056,11 @@ const I18N = {
   mr: {
     navSearch: 'शोध व स्लॉट',
     navPrices: 'दर तक्ता',
-    navMap: 'थेट नकाशा',
+    navMap: 'मुंबई नकाशा',
     navSchemes: 'सरकारी योजना',
     navTokens: 'माझे टोकन',
     heroTitle: 'मुंबई केंद्रीकृत रुग्णालय स्लॉट व दर प्रणाली',
-    heroSub: 'एकाच ठिकाणी डॉक्टर व उपचार स्लॉट, पारदर्शक दर, जवळचा परिसर किंवा स्थानकापासून अंतर आणि सरकारी योजना तपासा.',
+    heroSub: 'मुंबई रुग्णालयांची नमुना यादी, उदाहरण स्लॉट, अंदाजे दर, अंतर आणि सरकारी योजनांची सामान्य माहिती पहा.',
     lblQuery: 'उपचार, आजार किंवा डॉक्टर',
     lblStation: 'जवळचे स्थानक / परिसर',
     lblQuota: 'योजना / कोटा',

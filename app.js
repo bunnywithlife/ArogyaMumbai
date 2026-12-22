@@ -59,9 +59,8 @@
         id: 'u_demo',
         name: 'Ananya Patil',
         email: 'ananya.patil@example.com',
-        phone: '9820123456',
+        phone: '',
         password: 'demo',
-        abhaId: '91-4820-7315-6621',
         rationCard: 'Orange (MH-MJPJAY)',
         stationId: 'PR',
         family: [
@@ -383,7 +382,7 @@
     const totalOfferings = results.reduce((sum, h) => sum + h._offerings.length, 0);
 
     document.getElementById('resultsCount').textContent = `${results.length} Hospital${results.length === 1 ? '' : 's'} · ${totalOfferings} Slot Boards`;
-    const metaParts = ['Live 4-day availability'];
+    const metaParts = ['4-day sample availability (not live)'];
     if (state.stationId) {
       const s = getStation(state.stationId);
       if (s) metaParts.push(`Near ${s.name} (${s.id})`);
@@ -622,7 +621,7 @@
       ['Nearest Station', c => c.st ? `<span class="line-badge line-${c.st.line}">${c.st.line}</span> ${esc(c.st.name)}<br/><small>${c.h.stationDistKm} km (${c.h.walkMins}m walk)</small>` : esc(c.h.locality)],
       ['Published Fee Range', c => `<strong class="mono">${fmtRupee(c.minFee)}</strong> – <span class="mono">${fmtRupee(c.maxFee)}</span>`],
       ['Open Slots Today', c => `<strong class="mono" style="color:var(--avl);">${c.avlCount} slots</strong>`],
-      ['Live Beds (Gen / ICU / ER)', c => `<span class="mono">${c.h.beds.general} / ${c.h.beds.icu} / ${c.h.beds.er}</span>`],
+      ['Illustrative Beds (Gen / ICU / ER)', c => `<span class="mono">${c.h.beds.general} / ${c.h.beds.icu} / ${c.h.beds.er}</span>`],
       ['Govt Schemes', c => c.h.schemes.map(s => `<span class="bed-pill" style="font-size:10px;margin:1px;">${esc(s)}</span>`).join(' ')],
       ['Blood Bank / Ambulance', c => `${c.h.bloodBank ? '✓ Blood Bank' : '— No Blood Bank'}<br/>${c.h.ambulance ? '✓ 24×7 Ambulance' : '—'}`],
       ['Rating', c => `<strong>★ ${c.h.rating}</strong> / 5`],
@@ -917,7 +916,7 @@
       <article class="ticket-card" style="${isCancelled ? 'opacity:0.65;' : ''}">
         <div class="ticket-head">
           <div>
-            <span style="font-size:10.5px;letter-spacing:0.06em;opacity:0.75;text-transform:uppercase;">Arogya Token / PNR</span>
+            <span style="font-size:10.5px;letter-spacing:0.06em;opacity:0.75;text-transform:uppercase;">Demo token · not a hospital booking</span>
             <div class="ticket-pnr">${esc(tk.pnr)}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -942,14 +941,14 @@
             <div style="font-size:12px;color:var(--ink-muted);">${esc(tk.dateLabel)} · <strong class="mono">${esc(tk.timeSlot)}</strong></div>
           </div>
           <div>
-            <div class="ticket-field-label">Fare &amp; Live Queue</div>
+            <div class="ticket-field-label">Sample fee &amp; queue</div>
             <div class="ticket-field-val mono">${esc(tk.paidLabel)}</div>
             <div style="font-size:12px;color:var(--ink-muted);">${isCancelled ? 'Slot released' : `Queue #${tk.queuePos} · Est. ${tk.estWaitMins}m wait`}</div>
           </div>
-          <div class="qr-stub" title="Scan at hospital OPD desk">${miniQR(tk.pnr)}</div>
+          <div class="qr-stub" title="Decorative demo code; not scannable at a hospital">${miniQR(tk.pnr)}</div>
         </div>
         <div class="ticket-foot no-print">
-          <span>Carry valid ID / ABHA card. Report 15 min before slot time.</span>
+          <span>This demo token is not accepted by a hospital.</span>
           <div style="display:flex;gap:6px;">
             <button type="button" class="btn btn-secondary btn-xs" onclick="window.print()">Print Slip</button>
             ${allowCancel && !isCancelled ? `<button type="button" class="btn btn-danger btn-xs" data-cancel-pnr="${esc(tk.pnr)}">Cancel Token</button>` : ''}
@@ -1016,7 +1015,7 @@
     const times = day.slots && day.slots.length ? day.slots : ['10:00 AM'];
     let selectedTime = times[0];
 
-    document.getElementById('bookModalTitle').textContent = isWL ? 'Join Waitlist Queue' : 'Confirm Hospital Slot';
+    document.getElementById('bookModalTitle').textContent = isWL ? 'Create Demo Waitlist Token' : 'Create Demo Booking Token';
     document.getElementById('bookModalBody').innerHTML = `
       <div class="profile-section" style="background:var(--brand-soft);border-color:#b6d4e0;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
@@ -1035,6 +1034,7 @@
         </div>
       </div>
 
+      <p class="prototype-form-warning">Demonstration only: this does not reserve a real appointment. Do not enter real patient details.</p>
       <form id="bookForm">
         ${family.length > 0 ? `
           <div class="field" style="margin-bottom:10px;">
@@ -1067,7 +1067,7 @@
             <label for="bookScheme">Payment / Govt Scheme Quota</label>
             <select id="bookScheme" class="select">
               <option value="GENERAL">Standard Fee (${fmtRupee(off.fee)})</option>
-              ${hosp.schemes.filter(s => s !== 'ABHA').map(s => `<option value="${s}" ${off.cashless && s === off.quota ? 'selected' : ''}>${s} — Cashless / Subsidized</option>`).join('')}
+              ${hosp.schemes.filter(s => s !== 'ABHA').map(s => `<option value="${s}" ${off.cashless && s === off.quota ? 'selected' : ''}>${s} — illustrative; confirm eligibility</option>`).join('')}
             </select>
           </div>
         </div>
@@ -1080,7 +1080,7 @@
         </div>
 
         <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:12px;color:var(--ink-muted);">Instant Token ID generated (Pay at counter)</span>
+          <span style="font-size:12px;color:var(--ink-muted);">Demo token generated; no payment or reservation</span>
           <button type="submit" class="btn btn-primary">${isWL ? 'Confirm Waitlist Token' : 'Confirm & Generate Token'}</button>
         </div>
       </form>
@@ -1108,7 +1108,7 @@
     document.getElementById('bookForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const quota = document.getElementById('bookScheme').value;
-      const isCashless = quota !== 'GENERAL' && off.cashless;
+      const isCashless = quota !== 'GENERAL' && quota === off.quota && off.cashless;
       const pnrNum = 10000 + Math.floor(Math.random() * 89999);
       const pnr = `MUM-${hosp.code}-${pnrNum}`;
 
@@ -1161,7 +1161,7 @@
       saveJSON(STORAGE.tokens, state.tokens);
       updateHeroStats();
       closeModal('bookModal');
-      showToast(`Booked! Token ${pnr} created.`);
+      showToast(`Demo token ${pnr} created; no hospital booking was made.`);
       switchView('tokens');
       renderTokensView();
       renderSearchView();
@@ -1194,7 +1194,7 @@
         <div><strong>Address</strong><br/><span style="font-size:12.5px;color:var(--ink-2);">${esc(h.address)}</span></div>
         <div><strong>Nearest Rail Station</strong><br/><span style="font-size:12.5px;color:var(--ink-2);">${st ? `<span class="line-badge line-${st.line}">${st.line}</span> ${esc(st.name)} (${st.id}) · ${h.stationDistKm} km / ${h.walkMins}m walk` : esc(h.locality)}</span></div>
         <div><strong>OPD Timings &amp; Phone</strong><br/><span style="font-size:12.5px;color:var(--ink-2);">${esc(h.opdHours)}<br/><strong class="mono">${esc(h.phone)}</strong></span></div>
-        <div><strong>Live Bed Availability</strong><br/><span class="mono" style="font-size:12.5px;">General: <strong>${h.beds.general}</strong> · ICU: <strong>${h.beds.icu}</strong> · ER: <strong>${h.beds.er}</strong></span></div>
+        <div><strong>Illustrative Bed Counts</strong><br/><span class="mono" style="font-size:12.5px;">General: <strong>${h.beds.general}</strong> · ICU: <strong>${h.beds.icu}</strong> · ER: <strong>${h.beds.er}</strong></span></div>
       </div>
 
       <div style="margin-bottom:12px;">
@@ -1257,7 +1257,7 @@
           <span class="mono" style="font-size:20px;">14555</span><span style="font-size:11px;font-weight:500;">AB-PMJAY</span>
         </a>
       </div>
-      <strong style="font-size:13px;display:block;margin-bottom:8px;">24×7 Emergency &amp; Live ICU / ER Beds Across Mumbai (Demo Feed)</strong>
+      <strong style="font-size:13px;display:block;margin-bottom:8px;">Emergency Contacts &amp; Illustrative ICU / ER Bed Counts (Demo Data)</strong>
       <div class="data-table-wrap">
         <table class="data-table">
           <thead><tr><th>Hospital</th><th>Station</th><th>ICU</th><th>ER Beds</th><th>Blood Bank</th><th>Phone</th></tr></thead>
@@ -1540,10 +1540,7 @@
               <option>CGHS Card</option>
             </select>
           </div>
-          <div class="field form-span-2">
-            <label for="suAbha">ABHA Health ID (Optional)</label>
-            <input id="suAbha" class="input mono" placeholder="91-XXXX-XXXX-XXXX" />
-          </div>
+          <div class="form-span-2 prototype-form-warning">Demo only: do not enter real contact, password, medical, or government ID information.</div>
           <div class="form-span-2">
             <button type="submit" class="btn btn-primary" style="width:100%;height:40px;">Create Free Account</button>
           </div>
@@ -1631,7 +1628,6 @@
           phone: document.getElementById('suPhone').value.trim(),
           password: document.getElementById('suPass').value,
           rationCard: document.getElementById('suCard').value,
-          abhaId: document.getElementById('suAbha').value.trim()
         };
         if (state.apiOnline) {
           try {
@@ -1654,7 +1650,6 @@
         const newUser = {
           id: 'u_' + Date.now(),
           ...payload,
-          abhaId: payload.abhaId || `91-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}`,
           family: [{ id: 'f_self', name: payload.name, age: 30, gender: 'O', relation: 'Self' }]
         };
         users.push(newUser);
@@ -2012,14 +2007,14 @@
       container.innerHTML = `
         <div class="empty-state">
           <h3>Backend Server Not Running</h3>
-          <p>Start the Express + SQLite server with <code class="mono">npm start</code> in the project folder to see live database users, active login sessions, and all appointments.</p>
+          <p>Start the Express + SQLite server with <code class="mono">npm start</code> in the project folder to view database users, active login sessions, and demo appointments.</p>
         </div>
       `;
       return;
     }
 
     const adminKey = (document.getElementById('adminKeyInput')?.value || '').trim();
-    container.innerHTML = '<div class="empty-state" style="padding:22px;">Loading live SQLite database stats...</div>';
+    container.innerHTML = '<div class="empty-state" style="padding:22px;">Loading SQLite database stats...</div>';
 
     try {
       const data = await apiFetch('/api/admin/stats', {

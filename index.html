@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ArogyaMumbai — Centralized Hospital Slots, Prices, Map & Govt Schemes</title>
-  <meta name="description" content="Centralized hospital portal for Mumbai. Search live doctor and procedure slots, compare prices across government, trust and private hospitals, filter by locality and nearest station, explore interactive map, and check AB-PMJAY / MJPJAY schemes." />
+  <meta name="description" content="A demonstration portal concept for exploring illustrative Mumbai hospital listings, sample slots, indicative prices, and government scheme references." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
   <div class="utility-bar">
     <div class="utility-bar__inner">
       <div class="utility-ticker">
-        <span class="utility-item"><span class="status-dot"></span><strong>Live Grid</strong> Mumbai Hospital Network (Demo Sync)</span>
+        <span class="utility-item"><strong>Prototype</strong> Illustrative Mumbai hospital network</span>
         <span class="utility-item">Ambulance <strong>108</strong></span>
         <span class="utility-item">Health Helpline <strong>104</strong></span>
         <span class="utility-item">BMC Control <strong>1916</strong></span>
@@ -51,7 +51,7 @@
       <nav class="main-nav" aria-label="Primary navigation">
         <button type="button" class="nav-tab active" data-view="search" data-i18n="navSearch">Search &amp; Slots</button>
         <button type="button" class="nav-tab" data-view="prices" data-i18n="navPrices">Price Guide</button>
-        <button type="button" class="nav-tab" data-view="map" data-i18n="navMap">Live Map</button>
+        <button type="button" class="nav-tab" data-view="map" data-i18n="navMap">Mumbai Map</button>
         <button type="button" class="nav-tab" data-view="schemes" data-i18n="navSchemes">Govt Schemes <span class="nav-badge">11</span></button>
         <button type="button" class="nav-tab" data-view="tokens"><span data-i18n="navTokens">My Tokens</span> <span class="nav-badge" id="tokenCountBadge">1</span></button>
         <button type="button" class="nav-tab" data-view="admin">Backend / Admin</button>
@@ -66,6 +66,11 @@
     </div>
   </header>
 
+  <aside class="prototype-notice" role="note" aria-label="Prototype and safety notice">
+    <strong>Prototype demo — not a live healthcare service.</strong>
+    Hospital/provider details, doctors, slots, wait times, bed counts, fees, and scheme information are illustrative and unverified. This site is not connected to hospitals or government eligibility systems; bookings create demo tokens only and do not reserve care. Do not enter real personal, medical, ABHA, or payment information. Verify details with hospitals and official scheme portals.
+  </aside>
+
   <!-- VIEW 1: Centralized Search & Slot Board -->
   <section class="view active" id="view-search">
     <div class="search-hero">
@@ -73,20 +78,20 @@
         <div class="hero-top">
           <div>
             <h1 class="hero-title" data-i18n="heroTitle">Mumbai Centralized Hospital Slot &amp; Fare Grid</h1>
-            <p class="hero-subtitle" data-i18n="heroSub">Check live doctor &amp; procedure availability, transparent prices, nearest locality or station distance, and government scheme coverage across Mumbai in one place.</p>
+            <p class="hero-subtitle" data-i18n="heroSub">Explore illustrative hospital listings, sample doctor and procedure slots, indicative prices, approximate distances, and government scheme references.</p>
           </div>
           <div class="hero-stats" id="heroStats">
             <div class="hero-stat">
               <div class="hero-stat__val" id="statHosp">20</div>
-              <div class="hero-stat__label">Hospitals</div>
+              <div class="hero-stat__label">Sample hospitals</div>
             </div>
             <div class="hero-stat">
               <div class="hero-stat__val" id="statStations">31</div>
-              <div class="hero-stat__label">Localities</div>
+              <div class="hero-stat__label">Rail stations</div>
             </div>
             <div class="hero-stat">
               <div class="hero-stat__val" id="statOpenSlots">0</div>
-              <div class="hero-stat__label">Slots Today</div>
+              <div class="hero-stat__label">Sample slots today</div>
             </div>
           </div>
         </div>
@@ -167,7 +172,7 @@
       <div class="results-toolbar">
         <div class="results-summary">
           <span class="results-count" id="resultsCount">0 Hospitals</span>
-          <span class="results-meta" id="resultsMeta">Live 4-day availability board</span>
+          <span class="results-meta" id="resultsMeta">4-day sample availability (not live)</span>
         </div>
         <div class="toolbar-controls">
           <label for="sortSelect" class="sr-only">Sort results</label>
@@ -279,7 +284,7 @@
       <div class="page-head">
         <div>
           <h1 class="page-title">Transparent Mumbai Price Guide</h1>
-          <p class="page-desc">Search any disease, test, consultation, or surgery to compare Government/BMC, Charitable Trust, and Private rates side by side — no more checking ten separate hospital websites.</p>
+          <p class="page-desc">Compare illustrative Government/BMC, charitable trust, and private price ranges. These are not published or verified hospital tariffs; confirm costs with the provider.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <input id="priceSearchInput" class="input" style="width:260px;height:38px;" placeholder="Filter procedure or hospital..." />
@@ -330,13 +335,13 @@
     </div>
   </section>
 
-  <!-- VIEW 3: Full-Screen Live Mumbai Map -->
+  <!-- VIEW 3: Full-Screen Mumbai Map -->
   <section class="view" id="view-map">
     <div class="container">
       <div class="page-head">
         <div>
           <h1 class="page-title">Mumbai Hospital &amp; Locality Map</h1>
-          <p class="page-desc">Filter by Mumbai zone, locate nearest hospitals using GPS or any locality, inspect live ICU/ER beds, and jump directly to slot booking.</p>
+          <p class="page-desc">Explore approximate hospital locations by Mumbai zone and locality. Bed counts and availability are illustrative, not live.</p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="chip active" data-fullmap-line="WR">Western</button>
@@ -366,8 +371,8 @@
     <div class="container">
       <div class="page-head">
         <div>
-          <h1 class="page-title">Government Health Schemes Documentation</h1>
-          <p class="page-desc">Verified guide to Central, Maharashtra State, and BMC schemes available in Mumbai — eligibility, coverage limits, required documents, application steps, and empanelled hospitals.</p>
+          <h1 class="page-title">Government Health Scheme Reference</h1>
+          <p class="page-desc">General reference information for selected Central, Maharashtra State, and BMC schemes. Rules and coverage can change; confirm eligibility and current terms with the official scheme portal or hospital.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <input id="schemeSearchInput" class="input" style="width:280px;height:38px;" placeholder="Search scheme, surgery, document..." />
@@ -386,7 +391,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <div>
             <strong style="font-family:var(--font-display);font-size:15px;">Quick Eligibility Checker</strong>
-            <span style="font-size:12.5px;color:var(--ink-2);margin-left:8px;">Find which Mumbai government schemes likely cover you or your family.</span>
+            <span style="font-size:12.5px;color:var(--ink-2);margin-left:8px;">This illustrative checker is not an eligibility decision. Confirm with the scheme authority.</span>
           </div>
           <button type="button" class="btn btn-ghost btn-xs" id="resetEligibilityBtn">Clear</button>
         </div>
@@ -433,8 +438,8 @@
     <div class="container">
       <div class="page-head">
         <div>
-          <h1 class="page-title">Hospital Token Status &amp; Appointments</h1>
-          <p class="page-desc">Look up any booked OPD or procedure token by ID to check live queue status, room counter, fee summary, and printable confirmation slip.</p>
+          <h1 class="page-title">Demo Token Status</h1>
+          <p class="page-desc">Look up a sample token to explore the prototype. Tokens and queue details are not recognized by hospitals and do not represent appointments.</p>
         </div>
       </div>
 
@@ -457,7 +462,7 @@
       <div class="page-head">
         <div>
           <h1 class="page-title">Backend Database &amp; Login Monitor</h1>
-          <p class="page-desc">Live view of the Express + SQLite backend (<code>arogyamumbai.db</code>) — see total registered users, currently logged-in sessions, and all appointments across every user.</p>
+          <p class="page-desc">View the Express + SQLite demo database (<code>arogyamumbai.db</code>) — including registered demo users, sessions, and sample appointments.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <input id="adminKeyInput" type="password" class="input mono" style="width:170px;height:36px;" placeholder="Admin passcode" />
@@ -482,7 +487,7 @@
     <div class="footer-inner">
       <div>
         <strong style="color:var(--ink);">ArogyaMumbai</strong> — Unified concept portal for Mumbai healthcare access.<br />
-        Slot counts, wait times, and demo accounts are simulated locally in your browser (<code>localStorage</code>). Verify exact tariffs and emergency availability directly with the hospital.
+        This prototype is not connected to hospitals or government eligibility systems. Listings, provider details, fees, availability, wait times, bed counts, scheme summaries, and tokens are illustrative and unverified. Do not enter real personal or health information; confirm details through hospitals and official scheme portals.
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
         <span>Ambulance: <strong class="mono">108</strong></span>
@@ -537,11 +542,11 @@
     </div>
   </div>
 
-  <!-- MODAL: Emergency 108 & Live ER Beds -->
+  <!-- MODAL: Emergency helplines & illustrative bed counts -->
   <div class="modal-backdrop" id="emergencyModal" role="dialog" aria-modal="true" aria-labelledby="emergencyModalTitle">
     <div class="modal modal-lg">
       <div class="modal-head" style="background:#b91c1c;color:#fff;">
-        <h3 class="modal-title" id="emergencyModalTitle">24×7 Emergency Helplines &amp; Live ICU / ER Beds</h3>
+        <h3 class="modal-title" id="emergencyModalTitle">Emergency Helplines &amp; Illustrative Bed Counts</h3>
         <button type="button" class="modal-close" style="background:rgba(255,255,255,0.2);color:#fff;" data-close-modal="emergencyModal" aria-label="Close">×</button>
       </div>
       <div class="modal-body" id="emergencyModalBody"></div>

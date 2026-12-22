@@ -117,9 +117,9 @@ function seedDatabase() {
     demoId,
     'Ananya Patil',
     'ananya.patil@example.com',
-    '9820123456',
+    null,
     hashPassword('demo'),
-    '91-4820-7315-6621',
+    null,
     'Orange (MH-MJPJAY)',
     now
   );
@@ -271,9 +271,7 @@ app.post('/api/auth/signup', (req, res) => {
 
   const userId = 'u_' + Date.now();
   const now = new Date().toISOString();
-  const finalAbha = abhaId && String(abhaId).trim()
-    ? String(abhaId).trim()
-    : `91-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}`;
+  const finalAbha = abhaId && String(abhaId).trim() ? String(abhaId).trim() : null;
 
   db.prepare(`
     INSERT INTO users (id, name, email, phone, password_hash, abha_id, ration_card, created_at)

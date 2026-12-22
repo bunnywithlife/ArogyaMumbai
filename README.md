@@ -1,13 +1,15 @@
 # ArogyaMumbai — Centralized Hospital Slot, Fare & Scheme Grid
 
-A centralized web portal and Node.js + SQLite backend for Mumbai hospitals where residents can:
-- Search live doctor & procedure availability across **Govt/BMC**, **Charitable Trust**, and **Private** hospitals
+A demonstration web portal and Node.js + SQLite backend concept for Mumbai hospitals where visitors can:
+- Explore illustrative hospital listings and sample doctor/procedure availability across **Govt/BMC**, **Charitable Trust**, and **Private** hospitals
 - Filter by **Mumbai Zone**, **Locality**, **Nearest Station**, **Max Price (₹0 Free to ₹3L+)**, **Govt Scheme Quota**, **Available Today**, **Blood Bank / ICU / Ambulance**, and **Find Nearest (GPS)**
 - Compare transparent procedure prices across hospital tiers in the **Price Guide**
 - Explore all hospitals on an interactive **Mumbai Hospital & Locality Map**
-- Check eligibility and required documents for **11 Government Health Schemes** (`MJPJAY`, `AB-PMJAY`, `BMC-HBT`, `CMRF-MH`, `JSSK`, `ESIC`, `CGHS`, `PMNDP`, `RBSK`, `PMBJP`, `ABHA`)
-- Create an account, manage a **Family Master List**, book slots, and view/cancel **Hospital Tokens** stored in SQLite (`arogyamumbai.db`)
+- Review general scheme information and documents for **11 Government Health Schemes** (`MJPJAY`, `AB-PMJAY`, `BMC-HBT`, `CMRF-MH`, `JSSK`, `ESIC`, `CGHS`, `PMNDP`, `RBSK`, `PMBJP`, `ABHA`)
+- Explore demo account, family-list, booking-token, and backend flows stored in SQLite (`arogyamumbai.db`)
 - Monitor registered users, active login sessions, and all appointments in the **Backend / Admin** tab
+
+> **Demo safety:** Hospital/provider information, doctors, prices, slots, bed counts, and scheme details are illustrative and unverified. The app is not integrated with hospitals or scheme eligibility systems. Booking creates a demo token only. Do not enter real personal, medical, ABHA, or payment information.
 
 ## Tech Stack
 - **Frontend**: HTML5, Vanilla CSS, Vanilla JS + interactive SVG Mumbai map
