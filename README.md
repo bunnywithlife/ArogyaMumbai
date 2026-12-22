@@ -1,5 +1,5 @@
 # ArogyaMumbai — Centralized Hospital Slot, Fare & Scheme Grid
-
+admin key -zntFacQjDK8EPXQ/xnN+KOXzvj6StGoWp1jft2o+3+A=
 A demonstration web portal and Node.js + SQLite backend concept for Mumbai hospitals where visitors can:
 - Explore illustrative hospital listings and sample doctor/procedure availability across **Govt/BMC**, **Charitable Trust**, and **Private** hospitals
 - Filter by **Mumbai Zone**, **Locality**, **Nearest Station**, **Max Price (₹0 Free to ₹3L+)**, **Govt Scheme Quota**, **Available Today**, **Blood Bank / ICU / Ambulance**, and **Find Nearest (GPS)**
